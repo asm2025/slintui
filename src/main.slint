@@ -1,0 +1,86 @@
+import { AboutSlint, Button, VerticalBox } from "std-widgets.slint";
+import { Styles } from "styles/global.slint";
+import { MyButton } from "ui/my-button.slint";
+
+export component MainWindow inherits Window {
+	width: 640px;
+	height: 480px;
+	out property <int> max_count: 100;
+	out property <int> max_columns: 10;
+	private property <int> _count: 0;
+
+	function get_row_count() -> int {
+		return Math.ceil(_count / max_columns);
+	}
+
+	function increment() {
+		if (_count >= max_count) {
+			return;
+		}
+
+		_count += 1;
+	}
+
+	function reset() {
+		_count = 0;
+	}
+
+	VerticalBox {
+		spacing: Styles.margin;
+		padding: Styles.padding;
+		
+		Text {
+			horizontal-alignment: center;
+			text: "Hello World";
+			font-size: 32px;
+		}
+		Rectangle {
+			horizontal-stretch: 0;
+
+			Image {
+				source: @image-url("../images/alien.svg");
+				colorize: blueviolet;
+				width: 128px;
+				height: self.width;
+			}
+		}
+		if root._count > 0: VerticalLayout {
+			spacing: Styles.margin-sm;
+
+			for row in root.get_row_count(): HorizontalLayout {
+				spacing: Styles.margin-sm;
+
+				for col in root.max_columns: Rectangle {
+					if (row * root.max_columns + col) < root._count: Image {
+						source: @image-url("../images/alien.svg");
+						colorize: green;
+						max-width: 128px;
+						preferred-width: root.width / root._count;
+						height: self.width;
+					}
+				}
+			}
+		}
+		HorizontalLayout {
+			spacing: Styles.margin;
+			padding: Styles.padding;
+			alignment: center;
+
+			MyButton {
+				height: 64px;
+				label: _count > 0 ? "Count: " + _count : "Click me";
+				clicked => {
+					debug("I was clicked!");
+					root.increment();
+				}
+			}
+			Button {
+				height: 64px;
+				text: "Reset";
+				clicked => {
+					root.reset();
+				}
+			}
+		}
+	}
+}
